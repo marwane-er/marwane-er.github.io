@@ -1,0 +1,77 @@
+<!--
+title: Travaux et résultats · Marwane EL RHADI
+desc: Modélisation THM du stockage géologique profond (EPFL), incendies post-sismiques (UTM), dynamique d'une tour sous le vent (ENTPE).
+-->
+<h1>Travaux et résultats</h1>
+
+<h2 id="epfl" style="margin-top:0;border:0;padding:0">Optimisation thermo-hydro-mécanique d'un stockage géologique profond</h2>
+<p class="meta">Stage de recherche · EPFL, Laboratoire de Mécanique des Sols (LMS) · Pr Lyesse Laloui · avril – août 2026</p>
+
+<p>Dans le projet Cigéo porté par l'Andra, les déchets radioactifs de haute activité doivent être stockés à 490 m de profondeur dans l'argilite du Callovo-Oxfordien. La chaleur dégagée par les colis élève la température de la roche, dilate l'eau interstitielle et modifie l'état de contrainte du massif. Deux critères de sûreté encadrent la conception : une température d'interface colis/roche inférieure à 90 °C et une déformation plastique équivalente (PEEQ) du pilier rocheux inférieure à 5 %.</p>
+<p>L'objectif était de trouver la géométrie de stockage la plus dense (entraxe <i>L</i>, diamètre <i>D</i>, facteur de puissance <i>P</i>) qui respecte ces critères. La difficulté vient du coût : chaque évaluation exige une simulation Abaqus complète, et aucune formule analytique ne relie directement la géométrie aux grandeurs de sûreté.</p>
+
+<h4>Démarche</h4>
+<ul>
+  <li>Remplacement de la température imposée du modèle existant par un flux thermique décroissant (condition de Neumann) calibré sur la décroissance radioactive réelle des colis.</li>
+  <li>Modèle 2D en déformation plane (CPE4PT), puis extension à un modèle 3D volumique multi-colis (C3D8PT) capturant la dissipation axiale.</li>
+  <li>Chaîne d'optimisation en trois étages : plan d'expériences par hypercube latin (LHS), métamodèle à fonctions de base radiale (RBF) validé par validation croisée, optimisation bayésienne multi-objectifs (MOBO) sous contraintes.</li>
+  <li>Pipeline entièrement automatisé (API Python d'Abaqus) avec interface graphique, estimation apprise des temps de calcul et verdict automatique de chaque campagne.</li>
+  <li>Étude de robustesse Monte-Carlo sur six paramètres physiques de la roche.</li>
+</ul>
+
+<h4>Résultats principaux</h4>
+<div class="kpis">
+  <div class="kpi"><div class="num">14,55 m</div><div class="lab">Entraxe optimal en 2D, pour T<sub>max</sub> = 80,6 °C et PEEQ = 3,27 %</div></div>
+  <div class="kpi"><div class="num">Q² &gt; 0,92</div><div class="lab">Qualité prédictive du métamodèle sur les quatre grandeurs suivies (2D)</div></div>
+  <div class="kpi"><div class="num">+49 %</div><div class="lab">Densité de stockage gagnée par la boucle MOBO sur un scénario 3D</div></div>
+  <div class="kpi"><div class="num">0 / 20</div><div class="lab">Tirages Monte-Carlo dépassant 90 °C autour de l'optimum 2D</div></div>
+</div>
+<p class="small">Valeurs tirées du rapport de stage final. En 3D, l'optimum à cinq colis atteint un entraxe de 10,43 m pour T<sub>max</sub> = 78,6 °C.</p>
+
+<p>La comparaison 2D/3D montre que le modèle 2D constitue une borne conservative : à géométrie identique, l'écart de température maximale atteint près de 35 °C, car le modèle plan ne permet aucune dissipation le long de l'alvéole. Le diamètre de forage joue un rôle antagoniste : l'augmenter abaisse la température d'interface mais sollicite davantage le pilier rocheux. Il faut donc l'optimiser en même temps que l'entraxe et la puissance.</p>
+<p>Le pipeline mesure lui-même ses limites : taux d'échec de convergence de 25 à 30 % en 3D, métamodèle encore imprécis sur la contrainte de Von Mises en 3D, bornes de conception probablement trop restrictives en 3D.</p>
+
+<div class="callout"><p><strong>Simulateur en ligne.</strong> Un métamodèle construit à partir de 428 simulations Abaqus 2D de ce travail permet d'explorer librement l'effet de la géométrie sur les critères de sûreté. <a href="simulateur.html">Ouvrir le simulateur →</a></p></div>
+
+<div class="fig-grid">
+  <figure>
+    <img src="assets/img/pareto.png" alt="Densité de stockage en fonction de la température maximale et de la PEEQ, 45 simulations" loading="lazy">
+    <figcaption>Densité de stockage face aux deux critères de sûreté (45 simulations, scénario 2D de référence). L'étoile marque l'optimum retenu.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/img/diametre.png" alt="La température diminue et la PEEQ augmente lorsque le diamètre croît" loading="lazy">
+    <figcaption>Rôle antagoniste du diamètre de forage : effet thermique et effet mécanique.</figcaption>
+  </figure>
+</div>
+<figure>
+  <img src="assets/img/profil-3d.png" alt="Profil de température le long de la paroi de l'alvéole dans le modèle 3D à trois colis" loading="lazy" style="max-width:620px">
+  <figcaption>Modèle 3D à trois colis : profil de température sur la paroi de l'alvéole.</figcaption>
+</figure>
+<ul class="tags"><li>Abaqus</li><li>Python</li><li>Éléments finis THM</li><li>LHS</li><li>Métamodèles RBF</li><li>Optimisation bayésienne</li><li>Monte-Carlo</li></ul>
+
+<h2 id="utm">Incendies post-sismiques et comportement au feu des structures</h2>
+<p class="meta">Stage de recherche · Universiti Teknologi Malaysia, Johor · Assoc. Prof. Dr Mariyana Aida Ab Kadir · juillet – décembre 2025</p>
+<p>Un incendie qui suit un séisme est un risque en cascade : les dommages sismiques ouvrent les compartiments et dégradent les protections au feu, et ils affaiblissent les éléments porteurs juste avant qu'ils soient chauffés.</p>
+<ul>
+  <li>Revue de littérature structurée sur les incendies post-sismiques, avec cartographie bibliométrique (VOSviewer) et tableau de synthèse des méthodes, des terrains d'étude et des lacunes identifiées.</li>
+  <li>Méthodologie de recherche proposée en trois axes : modélisation d'un bâtiment soumis à un séisme puis à un incendie, cartographie multicritère du risque urbain (SIG, modèle d'ignition de Hamada, AHP), essais de résistance au feu sur des éléments préalablement endommagés.</li>
+  <li>Synthèse comparative de la résistance résiduelle de bétons exposés à haute température : béton ordinaire, béton renforcé de fibres de kénaf, bétons LC³ (argile calcinée et calcaire).</li>
+  <li>Essais en laboratoire : mesure de la vitesse de propagation des ultrasons (PUNDIT 7), puis essais de compression jusqu'à la rupture (presse de 3000 kN), pour évaluer la dégradation du béton après exposition à la chaleur.</li>
+</ul>
+<ul class="tags"><li>Ingénierie incendie</li><li>Génie parasismique</li><li>Béton à haute température</li><li>Essais non destructifs</li></ul>
+
+<h2 id="duchere">Comportement dynamique de la tour panoramique de la Duchère sous l'action du vent</h2>
+<p class="meta">Projet de modélisation · ENTPE · équipe de trois</p>
+<p>La tour panoramique de la Duchère, au nord de Lyon, est une tour résidentielle cylindrique de 91 m et 26 étages. Le projet consistait à déterminer si le vent peut y provoquer des déplacements incompatibles avec le confort et la sécurité des occupants.</p>
+<ul>
+  <li>Modèle masse-ressort-amortisseur soumis à une force de vent constante, sinusoïdale puis turbulente, résolu par la méthode de Runge-Kutta d'ordre 4 sous Matlab.</li>
+  <li>Analyse spectrale de la réponse par transformée de Fourier.</li>
+  <li>Comparaison d'un modèle discret « brochette » à 26 degrés de liberté et d'un modèle de poutre continue (dont j'étais responsable) : fréquences propres et déformées modales.</li>
+  <li>Comparaison avec les fréquences tirées du spectre : le modèle brochette représente mieux le comportement réel de la tour que le modèle de poutre.</li>
+</ul>
+<ul class="tags"><li>Dynamique des structures</li><li>Analyse modale</li><li>Matlab</li></ul>
+
+<h2 id="sumo">Intégration de véhicules autonomes dans le trafic routier</h2>
+<p class="meta">Projet de recherche · Paris · 2023 · encadré par un étudiant CMU–EPFL</p>
+<p>Simulation sous SUMO de l'insertion de véhicules autonomes dans un trafic mixte et de son effet sur l'écoulement.</p>
+<ul class="tags"><li>SUMO</li><li>Simulation de trafic</li></ul>

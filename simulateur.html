@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulateur THM · stockage géologique profond · Marwane EL RHADI</title>
+  <meta name="description" content="Simulateur interactif construit sur 428 simulations Abaqus : température, déformation plastique et contraintes autour d'une alvéole de stockage de déchets radioactifs.">
+  <meta property="og:title" content="Simulateur THM · stockage géologique profond · Marwane EL RHADI">
+  <meta property="og:description" content="Simulateur interactif construit sur 428 simulations Abaqus : température, déformation plastique et contraintes autour d'une alvéole de stockage de déchets radioactifs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f5f99'/%3E%3Ctext x='16' y='21' font-family='Arial' font-size='13' font-weight='700' fill='white' text-anchor='middle'%3EME%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="inner">
+    <a class="site-title" href="index.html">Marwane EL RHADI</a>
+    <nav>
+      <a href="index.html">À propos</a>
+      <a href="travaux.html">Travaux</a>
+      <a href="simulateur.html" aria-current="page">Simulateur</a>
+      <a href="cv.html">CV</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <img class="avatar" src="assets/img/portrait.jpg" alt="Portrait de Marwane EL RHADI" width="160" height="160">
+    <div>
+      <h2>Marwane EL RHADI</h2>
+      <p class="bio">Élève-ingénieur, mécanique des structures et modélisation numérique</p>
+    </div>
+    <ul>
+      <li><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Lyon, France</span></li>
+      <li><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg><span>École Centrale de Lyon · ENTPE</span></li>
+      <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><a href="mailto:marwane270102@gmail.com">E-mail</a></li>
+      <li><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg><a href="https://www.linkedin.com/in/marwane-elrhadi" rel="noopener">LinkedIn</a></li>
+      <li><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><a href="cv.html">CV</a></li>
+    </ul>
+  </aside>
+  <main class="page wide">
+<style>
+  .sim { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .panel { border: 1px solid var(--rule); padding: 18px; background: #fff; }
+  .panel h3 { margin: 0 0 12px; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .field { margin-bottom: 16px; }
+  .field label { display: flex; justify-content: space-between; font-size: 14.5px; color: var(--heading); margin-bottom: 4px; }
+  .field output { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .field .hint { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--link); }
+  .panel hr { border: 0; border-top: 1px solid var(--rule); margin: 18px 0; }
+  .panel .btn { width: 100%; margin-top: 4px; }
+  .res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule); }
+  .res > div { padding: 12px 14px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .res > div:nth-child(3n) { border-right: 0; }
+  .res > div:nth-child(n+4) { border-bottom: 0; }
+  .res .k { font-size: 13px; color: var(--muted); }
+  .res .v { font-size: 22px; font-weight: 700; color: var(--heading); font-variant-numeric: tabular-nums; }
+  .res .v small { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .res .e { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .verdict { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 14px 0 0; border: 1px solid; font-size: 15px; }
+  .verdict .icon { font-weight: 700; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; flex: none; font-size: 13px; margin-top: 1px; }
+  .verdict.ok { border-color: #9fd3b0; background: #f1faf4; }
+  .verdict.ok .icon { background: #1e7a3c; }
+  .verdict.ko { border-color: #f0b4ae; background: #fdf3f2; }
+  .verdict.ko .icon { background: #b3261e; }
+  #notes { font-size: 14px; color: var(--text); background: var(--panel); padding: 10px 14px; margin-top: 10px; }
+  #notes p { margin: 0 0 4px; }
+  .map-wrap { position: relative; margin-top: 22px; }
+  .map-wrap h3 { font-size: 16px; margin: 0; }
+  #map { width: 100%; display: block; cursor: crosshair; margin-top: 8px; }
+  #map-tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid #c9cdd1; box-shadow: 0 2px 8px rgba(0,0,0,.12); padding: 6px 9px; font-size: 12.5px; line-height: 1.45; white-space: nowrap; color: var(--heading); }
+  #map-tip span { color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 13px; color: var(--text); margin-top: 8px; }
+  .legend .ramp { display: inline-flex; align-items: center; gap: 6px; }
+  #legend-ramp { width: 130px; height: 10px; display: inline-block; border: 1px solid var(--rule); }
+  .sw { display: inline-block; width: 26px; vertical-align: middle; margin-right: 6px; }
+  .sw.solid { border-top: 2px solid #111; }
+  .sw.dash { border-top: 2px dashed #111; }
+  .sw.hatch { height: 12px; border: 1px solid #999; background: repeating-linear-gradient(135deg, rgba(60,60,60,.55) 0 1px, rgba(255,255,255,.7) 1px 6px); }
+  #opt-out { margin-top: 12px; font-size: 14px; background: var(--panel); padding: 10px 14px; }
+  #opt-out p { margin: 0; }
+  @media (max-width: 1050px) { .sim { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .res { grid-template-columns: repeat(2, minmax(0, 1fr)); } .res > div { border-right: 1px solid var(--rule) !important; border-bottom: 1px solid var(--rule) !important; } }
+</style>
+
+<h1>Simulateur : alvéole de stockage profond</h1>
+<p>Ce simulateur reprend mon travail de stage à l'EPFL sur le stockage des déchets radioactifs de haute activité dans l'argilite du Callovo-Oxfordien (projet Cigéo). Choisissez une géométrie d'alvéole : il estime instantanément la température maximale de la roche, sa déformation plastique et les contraintes, puis vérifie les critères de sûreté.</p>
+<p class="small">Les prédictions viennent d'un métamodèle construit sur <span id="n-sim">428</span> simulations Abaqus 2D en éléments finis (couplage thermo-hydro-mécanique, déformation plane). Une simulation complète prend plusieurs minutes de calcul ; le métamodèle répond en quelques millisecondes.</p>
+
+<div class="sim">
+  <div class="panel" role="group" aria-label="Paramètres">
+    <h3>Géométrie</h3>
+    <div class="field">
+      <label for="in-L">Entraxe entre alvéoles L <span><output id="v-L"></output> m</span></label>
+      <input id="in-L" type="range" min="10" max="40" step="0.05" value="14.55">
+      <div class="hint">Distance entre deux alvéoles voisines</div>
+    </div>
+    <div class="field">
+      <label for="in-D">Diamètre de l'alvéole D <span><output id="v-D"></output> m</span></label>
+      <input id="in-D" type="range" min="0.5" max="1" step="0.01" value="0.6">
+    </div>
+    <div class="field">
+      <label for="in-P">Facteur de puissance P <span><output id="v-P"></output></span></label>
+      <input id="in-P" type="range" min="0.8" max="1.6" step="0.01" value="1.11">
+      <div class="hint">Multiplicateur de la puissance thermique des colis</div>
+    </div>
+    <div class="field">
+      <label for="in-Y">Durée simulée <span><output id="v-Y"></output> ans</span></label>
+      <input id="in-Y" type="range" min="30" max="52" step="1" value="30">
+    </div>
+    <hr>
+    <h3>Critères de sûreté</h3>
+    <div class="field">
+      <label for="in-Tc">Température max. admissible <span><output id="v-Tc"></output> °C</span></label>
+      <input id="in-Tc" type="range" min="80" max="100" step="1" value="90">
+    </div>
+    <div class="field">
+      <label for="in-Ec">PEEQ max. admissible <span><output id="v-Ec"></output> %</span></label>
+      <input id="in-Ec" type="range" min="3" max="5" step="0.1" value="5">
+    </div>
+    <hr>
+    <button id="btn-opt" class="btn" type="button">Chercher la géométrie la plus dense</button>
+    <button id="btn-reset" class="btn ghost" type="button">Revenir à l'optimum du rapport</button>
+  </div>
+
+  <div>
+    <div class="res" aria-live="polite">
+      <div><div class="k">Température max. roche</div><div class="v"><span id="r-T"></span> <small>°C</small></div><div class="e"><span id="e-T"></span> · <span id="m-T"></span></div></div>
+      <div><div class="k">Déformation plastique PEEQ</div><div class="v"><span id="r-E"></span> <small>%</small></div><div class="e"><span id="e-E"></span> · <span id="m-E"></span></div></div>
+      <div><div class="k">Densité linéaire P/L</div><div class="v"><span id="r-dens"></span> <small>m⁻¹</small></div><div class="e">grandeur à maximiser</div></div>
+      <div><div class="k">Contrainte de Von Mises max.</div><div class="v"><span id="r-M"></span> <small>MPa</small></div><div class="e"><span id="e-M"></span></div></div>
+      <div><div class="k">Pression de pore max.</div><div class="v"><span id="r-U"></span> <small>MPa</small></div><div class="e"><span id="e-U"></span></div></div>
+      <div><div class="k">Erreur typique</div><div class="e" style="margin-top:4px">± = écart quadratique moyen en validation croisée leave-one-out</div></div>
+    </div>
+    <div id="verdict" class="verdict"></div>
+    <div id="notes" hidden></div>
+    <div id="opt-out" hidden></div>
+
+    <div class="map-wrap">
+      <h3>Carte des géométries admissibles</h3>
+      <div class="small" id="map-sub"></div>
+      <canvas id="map" aria-label="Carte de la température maximale en fonction de l'entraxe et du facteur de puissance"></canvas>
+      <div id="map-tip" hidden></div>
+      <div class="legend">
+        <span class="ramp">T<sub>max</sub> <span id="legend-min"></span> <span id="legend-ramp"></span> <span id="legend-max"></span></span>
+        <span><span class="sw solid"></span>seuil de température</span>
+        <span><span class="sw dash"></span>seuil de PEEQ</span>
+        <span><span class="sw hatch"></span>zone non admissible</span>
+      </div>
+      <p class="small" style="margin-top:6px">Survolez la carte pour lire les valeurs ; cliquez pour sélectionner un couple (L, P). Le cercle indique la géométrie courante.</p>
+    </div>
+
+    <h3 style="margin-top:26px">Simulations Abaqus les plus proches</h3>
+    <p class="small">Résultats bruts des quatre calculs éléments finis les plus proches du point choisi, pour comparer avec la prédiction.</p>
+    <div style="overflow-x:auto">
+      <table class="data">
+        <thead><tr><th>L · D · P · durée</th><th>T<sub>max</sub> (°C)</th><th>PEEQ (%)</th><th>Mises (MPa)</th><th>Pore (MPa)</th></tr></thead>
+        <tbody id="nearest"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<h2>Méthode et limites</h2>
+<p><strong>Données.</strong> Le simulateur réunit les 9 campagnes d'optimisation 2D menées pendant le stage (plans d'expériences LHS et itérations d'optimisation bayésienne), soit 428 simulations Abaqus convergées. Chaque simulation résout le couplage thermo-hydro-mécanique autour d'une alvéole dans l'argilite du Callovo-Oxfordien à 490 m de profondeur, sous un flux de chaleur décroissant calibré sur la décroissance radioactive des colis.</p>
+<p><strong>Métamodèle.</strong> Interpolation par fonctions de base radiales de type <i>thin-plate spline</i> avec terme polynomial de degré 1 et léger lissage, sur les quatre entrées normalisées (L, D, P, durée simulée). Le même type de métamodèle était utilisé dans le pipeline d'optimisation du stage. Qualité prédictive mesurée en validation croisée leave-one-out (chaque simulation est prédite sans avoir servi à construire le modèle) :</p>
+<table class="data" style="max-width:520px">
+  <thead><tr><th>Grandeur</th><th>Q²</th></tr></thead>
+  <tbody>
+    <tr><td>Température maximale</td><td id="q-T"></td></tr>
+    <tr><td>Déformation plastique (PEEQ)</td><td id="q-E"></td></tr>
+    <tr><td>Contrainte de Von Mises</td><td id="q-M"></td></tr>
+    <tr><td>Pression de pore</td><td id="q-U"></td></tr>
+  </tbody>
+</table>
+<p style="margin-top:14px"><strong>Limites.</strong> Le métamodèle hérite des hypothèses du modèle 2D en déformation plane, qui suppose une alvéole infiniment longue. C'est une borne conservative : en 3D, la dissipation axiale réduit la température maximale de façon significative. Les prédictions ne valent qu'à l'intérieur du domaine étudié (L de 10 à 40 m, D de 0,5 à 1 m, P de 0,8 à 1,6, durée de 30 à 52 ans). Près d'un seuil, seule une simulation complète permet de conclure. Cet outil est pédagogique et ne constitue pas une étude de sûreté.</p>
+
+  </main>
+</div>
+<footer class="site-footer">© 2026 Marwane EL RHADI</footer>
+<script src="assets/js/surrogate-data.js"></script>
+<script src="assets/js/simulator.js"></script>
+</body>
+</html>
