@@ -144,3 +144,6 @@ a.person:hover { border-color: var(--link); text-decoration: none; }
 .cert .o { color: var(--muted); font-size: 14.5px; }
 .cert .when { color: var(--muted); font-size: 14px; white-space: nowrap; }
 a.person::after { content: "↗"; color: var(--link); font-size: 12px; font-weight: 400; }
+.fig-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fig-grid figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+@media (max-width: 900px) { .fig-grid.three { grid-template-columns: 1fr; } }

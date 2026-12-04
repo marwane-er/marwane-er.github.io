@@ -5,12 +5,12 @@ desc: Optimisation THM du stockage géologique profond (EPFL), incendies post-si
 <h1>Travaux</h1>
 
 <h2 style="margin-top:0">Optimisation thermo-hydro-mécanique d'un stockage géologique profond</h2>
-<p class="meta">EPFL, Laboratoire de Mécanique des Sols · avril – août 2026</p>
+<p class="meta">EPFL, Laboratoire de Mécanique des Sols · Lausanne, Suisse · avril – août 2026</p>
 <p class="supervisors"><span class="lbl">Encadrement</span>
   <a class="person" href="https://www.linkedin.com/in/lyesse-laloui-6b52b6112/" rel="noopener" target="_blank">Pr Lyesse Laloui <small>directeur du LMS</small></a>
   <a class="person" href="https://ch.linkedin.com/in/aldo-madaschi" rel="noopener" target="_blank">Aldo Madaschi <small>encadrant</small></a>
 </p>
-<p>Projet Cigéo (Andra) : trouver la géométrie de stockage la plus dense qui respecte deux critères de sûreté, une température d'interface inférieure à 90 °C et une déformation plastique du pilier rocheux inférieure à 5 %. J'ai développé un modèle éléments finis thermo-hydro-mécanique en 2D puis en 3D sous Abaqus, et un pipeline Python automatisé d'optimisation : plan d'expériences LHS, métamodèle RBF, optimisation bayésienne multi-objectifs.</p>
+<p>Projet Cigéo (Andra) : recherche de la géométrie de stockage la plus dense qui respecte deux critères de sûreté, une température d'interface inférieure à 90 °C et une déformation plastique du pilier rocheux inférieure à 5 %. Développement d'un modèle éléments finis thermo-hydro-mécanique 2D puis 3D sous Abaqus, et d'un pipeline Python automatisé d'optimisation : plan d'expériences LHS, métamodèle RBF, optimisation bayésienne multi-objectifs.</p>
 
 <div class="kpis">
   <div class="kpi"><div class="num">14,55 m</div><div class="lab">Entraxe optimal en 2D (T<sub>max</sub> = 80,6 °C)</div></div>
@@ -19,34 +19,54 @@ desc: Optimisation THM du stockage géologique profond (EPFL), incendies post-si
   <div class="kpi"><div class="num">0 / 20</div><div class="lab">Tirages Monte-Carlo au-delà de 90 °C</div></div>
 </div>
 
-<div class="fig-grid">
+<div class="fig-grid three">
   <figure>
-    <img src="{P}assets/img/pareto.png" alt="Densité de stockage face aux critères de température et de PEEQ" loading="lazy">
-    <figcaption>Densité de stockage face aux deux critères de sûreté (45 simulations). L'étoile marque l'optimum.</figcaption>
+    <a href="{P}assets/img/abaqus-massif-3d.jpg" target="_blank" rel="noopener"><img src="{P}assets/img/abaqus-massif-3d.jpg" alt="Maillage Abaqus du massif rocheux 3D avec cinq colis" loading="lazy"></a>
+    <figcaption>Massif rocheux 3D maillé sous Abaqus, cinq colis.</figcaption>
   </figure>
   <figure>
-    <img src="{P}assets/img/profil-3d.png" alt="Profil de température le long de l'alvéole, modèle 3D à trois colis" loading="lazy">
-    <figcaption>Modèle 3D à trois colis : température le long de la paroi de l'alvéole.</figcaption>
+    <a href="{P}assets/img/pareto.png" target="_blank" rel="noopener"><img src="{P}assets/img/pareto.png" alt="Densité de stockage face aux critères de température et de PEEQ" loading="lazy"></a>
+    <figcaption>Densité de stockage face aux critères de sûreté (45 simulations).</figcaption>
+  </figure>
+  <figure>
+    <a href="{P}assets/img/profil-3d.png" target="_blank" rel="noopener"><img src="{P}assets/img/profil-3d.png" alt="Profil de température le long de l'alvéole, modèle 3D à trois colis" loading="lazy"></a>
+    <figcaption>Température le long de la paroi de l'alvéole (3D, trois colis).</figcaption>
   </figure>
 </div>
 <p><a href="simulateur.html">Tester le simulateur interactif →</a></p>
 
 <h2>Incendies post-sismiques et comportement au feu des structures</h2>
-<p class="meta">Universiti Teknologi Malaysia, Johor · juillet – décembre 2025</p>
+<p class="meta">UTM (Universiti Teknologi Malaysia) · Johor, Malaisie · juillet – décembre 2025</p>
 <p class="supervisors"><span class="lbl">Encadrement</span>
   <a class="person" href="https://people.utm.my/mariyanaaida/" rel="noopener" target="_blank">Assoc. Prof. Dr Mariyana Aida Ab Kadir</a>
 </p>
-<p>J'ai réalisé une revue de littérature et une cartographie bibliométrique des incendies qui suivent un séisme, puis proposé une méthodologie de recherche (modélisation séisme puis feu, cartographie du risque urbain, essais). J'ai aussi participé à des essais en laboratoire sur la résistance résiduelle de bétons chauffés (ultrasons, compression).</p>
+<p>Réalisation d'une revue de littérature et d'une cartographie bibliométrique des incendies qui suivent un séisme. Proposition d'une méthodologie de recherche : modélisation séisme puis feu, cartographie du risque urbain, essais. Essais en laboratoire sur la résistance résiduelle de bétons chauffés (ultrasons, compression).</p>
+<div class="fig-grid">
+  <figure>
+    <a href="{P}assets/img/utm-vosviewer.jpg" target="_blank" rel="noopener"><img src="{P}assets/img/utm-vosviewer.jpg" alt="Carte bibliométrique VOSviewer des mots-clés sur les incendies post-sismiques" loading="lazy"></a>
+    <figcaption>Cartographie bibliométrique des mots-clés (VOSviewer, Web of Science).</figcaption>
+  </figure>
+</div>
 
 <h2>Dynamique de la tour panoramique de la Duchère sous le vent</h2>
-<p class="meta">Projet de modélisation, ENTPE</p>
+<p class="meta">Projet de modélisation, ENTPE · Lyon, France</p>
 <p class="supervisors"><span class="lbl">Encadrement</span>
   <span class="person">Stéphane Hans</span>
 </p>
-<p>Réponse au vent d'une tour cylindrique de 91 m : modèle masse-ressort-amortisseur résolu par Runge-Kutta 4 (Matlab), analyse spectrale, et comparaison d'un modèle discret à 26 degrés de liberté avec un modèle de poutre continue.</p>
+<p>Étude de la réponse au vent d'une tour cylindrique de 91 m : modèle masse-ressort-amortisseur résolu par Runge-Kutta 4 (Matlab), analyse spectrale, comparaison d'un modèle discret à 26 degrés de liberté et d'un modèle de poutre continue.</p>
+<div class="fig-grid">
+  <figure>
+    <a href="{P}assets/img/duchere-modele.jpg" target="_blank" rel="noopener"><img src="{P}assets/img/duchere-modele.jpg" alt="Schéma : le bâtiment soumis au vent est modélisé par un système masse-ressort-amortisseur" loading="lazy"></a>
+    <figcaption>Modélisation du bâtiment par un système masse-ressort-amortisseur.</figcaption>
+  </figure>
+  <figure>
+    <a href="{P}assets/img/duchere-modes-poutre.png" target="_blank" rel="noopener"><img src="{P}assets/img/duchere-modes-poutre.png" alt="Déformées modales des trois premiers modes du modèle poutre" loading="lazy"></a>
+    <figcaption>Déformées modales des trois premiers modes, modèle poutre.</figcaption>
+  </figure>
+</div>
 
 <h2>Intégration de véhicules autonomes dans le trafic</h2>
-<p class="meta">Projet de recherche, Paris · 2023</p>
+<p class="meta">Projet de recherche · Paris, France · 2023</p>
 <p class="supervisors"><span class="lbl">Encadrement</span>
   <a class="person" href="https://www.linkedin.com/in/abderrahmane-lazraq/" rel="noopener" target="_blank">Abderrahmane Lazraq</a>
 </p>
