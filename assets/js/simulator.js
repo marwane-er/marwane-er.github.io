@@ -11,8 +11,34 @@
   const COVER = 0.08;   // distance normalisée max. à la simulation réelle la plus proche pour l'optimisation
   const SPARSE = 0.18;  // au-delà, avertissement « zone peu couverte »
 
+  const EN = document.documentElement.lang === 'en';
+  const TXT = EN ? {
+    locale: 'en-GB', margin: 'margin ', years: ' years', and: ' and ',
+    tAbove: t => 'temperature above ' + t + ' °C', eAbove: e => 'PEEQ above ' + e + ' %',
+    ok: '<strong>Admissible geometry.</strong> Both safety criteria are met according to the surrogate model.',
+    ko: '<strong>Non-admissible geometry:</strong> ',
+    near: 'The point is close to a limit, within twice the typical surrogate error: only a full Abaqus simulation could settle it.',
+    sparse: 'Few real simulations in this part of the design space: the prediction is less reliable here.',
+    axisL: 'Cell spacing L (m)', axisP: 'Power factor P',
+    sub: (d, y) => 'Diameter D = ' + d + ' m · simulated duration ' + y + ' years',
+    click: 'Click to select', busy: 'Computing…', btn: 'Find the densest geometry',
+    none: 'No geometry in the studied range meets these criteria according to the surrogate model.',
+    found: (L, D, P, d) => '<strong>Densest geometry found:</strong> L = ' + L + ' m, D = ' + D + ' m, P = ' + P + ', i.e. P/L = ' + d + ' m⁻¹. Exhaustive search over about 129,000 combinations, restricted to areas well covered by real simulations, keeping one typical error of margin below each limit. In the original pipeline, this point would then be re-run in Abaqus before being adopted.'
+  } : {
+    locale: 'fr-FR', margin: 'marge ', years: ' ans', and: ' et ',
+    tAbove: t => 'température au-dessus de ' + t + ' °C', eAbove: e => 'PEEQ au-dessus de ' + e + ' %',
+    ok: '<strong>Géométrie admissible.</strong> Les deux critères de sûreté sont respectés selon le métamodèle.',
+    ko: '<strong>Géométrie non admissible :</strong> ',
+    near: 'Le point est proche d\'un seuil, à moins de deux fois l\'erreur typique du métamodèle : seule une simulation Abaqus permettrait de trancher.',
+    sparse: 'Peu de simulations réelles dans ce voisinage : la prédiction y est moins fiable.',
+    axisL: 'Entraxe L (m)', axisP: 'Facteur de puissance P',
+    sub: (d, y) => 'Diamètre D = ' + d + ' m · durée simulée ' + y + ' ans',
+    click: 'Cliquer pour sélectionner', busy: 'Calcul en cours…', btn: 'Chercher la géométrie la plus dense',
+    none: 'Aucune géométrie du domaine ne respecte ces critères selon le métamodèle.',
+    found: (L, D, P, d) => '<strong>Géométrie la plus dense trouvée :</strong> L = ' + L + ' m, D = ' + D + ' m, P = ' + P + ', soit P/L = ' + d + ' m⁻¹. Recherche exhaustive sur environ 129 000 combinaisons, limitée aux zones bien couvertes par des simulations réelles, avec une marge d\'une erreur typique sous chaque seuil. Dans le pipeline d\'origine, ce point serait ensuite recalculé avec Abaqus avant d\'être retenu.'
+  };
   const $ = id => document.getElementById(id);
-  const fmt = (v, d) => v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmt = (v, d) => v.toLocaleString(TXT.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
 
   /* ---------- Métamodèle ---------- */
   const dist = new Float64Array(N);
@@ -69,24 +95,24 @@
     $('e-E').textContent = '± ' + fmt(OUT.PEEQ.rmse, 2);
     $('e-M').textContent = '± ' + fmt(OUT.Mises.rmse, 0);
     $('e-U').textContent = '± ' + fmt(OUT.Pore.rmse, 1);
-    $('m-T').textContent = 'marge ' + fmt(Tc - r.T, 1) + ' °C';
-    $('m-E').textContent = 'marge ' + fmt(Ec - r.PEEQ, 2) + ' pt';
+    $('m-T').textContent = TXT.margin + fmt(Tc - r.T, 1) + ' °C';
+    $('m-E').textContent = TXT.margin + fmt(Ec - r.PEEQ, 2) + ' pt';
 
     const okT = r.T <= Tc, okE = r.PEEQ <= Ec;
     const v = $('verdict');
     v.className = 'verdict ' + (okT && okE ? 'ok' : 'ko');
     const reasons = [];
-    if (!okT) reasons.push('température au-dessus de ' + fmt(Tc, 0) + ' °C');
-    if (!okE) reasons.push('PEEQ au-dessus de ' + fmt(Ec, 1) + ' %');
+    if (!okT) reasons.push(TXT.tAbove(fmt(Tc, 0)));
+    if (!okE) reasons.push(TXT.eAbove(fmt(Ec, 1)));
     v.innerHTML = okT && okE
-      ? '<span class="icon" aria-hidden="true">✓</span><span><strong>Géométrie admissible.</strong> Les deux critères de sûreté sont respectés selon le métamodèle.</span>'
-      : '<span class="icon" aria-hidden="true">✕</span><span><strong>Géométrie non admissible :</strong> ' + reasons.join(' et ') + '.</span>';
+      ? '<span class="icon" aria-hidden="true">✓</span><span>' + TXT.ok + '</span>'
+      : '<span class="icon" aria-hidden="true">✕</span><span>' + TXT.ko + reasons.join(TXT.and) + '.</span>';
 
     const near = (Math.abs(Tc - r.T) < 2 * OUT.T.rmse) || (Math.abs(Ec - r.PEEQ) < 2 * OUT.PEEQ.rmse);
     const sparse = r.dmin > SPARSE;
     const notes = [];
-    if (near) notes.push('Le point est proche d\'un seuil, à moins de deux fois l\'erreur typique du métamodèle : seule une simulation Abaqus permettrait de trancher.');
-    if (sparse) notes.push('Peu de simulations réelles dans ce voisinage de l\'espace de conception : la prédiction y est moins fiable.');
+    if (near) notes.push(TXT.near);
+    if (sparse) notes.push(TXT.sparse);
     $('notes').innerHTML = notes.map(n => '<p>' + n + '</p>').join('');
     $('notes').hidden = notes.length === 0;
 
@@ -104,7 +130,7 @@
     idx.sort((a, b) => a[0] - b[0]);
     const rows = idx.slice(0, 4).map(([, i]) => {
       const a = S.raw[i];
-      return '<tr><td>' + fmt(a[0], 2) + ' m · ' + fmt(a[1], 2) + ' m · ' + fmt(a[2], 2) + ' · ' + fmt(a[3], 0) + ' ans</td><td>' +
+      return '<tr><td>' + fmt(a[0], 2) + ' m · ' + fmt(a[1], 2) + ' m · ' + fmt(a[2], 2) + ' · ' + fmt(a[3], 0) + TXT.years + '</td><td>' +
         fmt(a[4], 1) + '</td><td>' + fmt(a[5], 2) + '</td><td>' + fmt(a[6], 0) + '</td><td>' + fmt(a[7], 1) + '</td></tr>';
     });
     $('nearest').innerHTML = rows.join('');
@@ -192,10 +218,10 @@
     ctx.font = '12px -apple-system, Segoe UI, Roboto, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (let L = 10; L <= 40; L += 5) { const x = M.l + pw * (L - 10) / 30; ctx.beginPath(); ctx.moveTo(x, M.t + ph); ctx.lineTo(x, M.t + ph + 4); ctx.stroke(); ctx.fillText(L, x, M.t + ph + 7); }
-    ctx.fillText('Entraxe L (m)', M.l + pw / 2, M.t + ph + 24);
+    ctx.fillText(TXT.axisL, M.l + pw / 2, M.t + ph + 24);
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let P = 0.8; P <= 1.601; P += 0.2) { const y = M.t + ph * (1 - (P - 0.8) / 0.8); ctx.beginPath(); ctx.moveTo(M.l - 4, y); ctx.lineTo(M.l, y); ctx.stroke(); ctx.fillText(fmt(P, 1), M.l - 7, y); }
-    ctx.save(); ctx.translate(14, M.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('Facteur de puissance P', 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(14, M.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(TXT.axisP, 0, 0); ctx.restore();
     ctx.strokeStyle = '#999'; ctx.strokeRect(M.l + 0.5, M.t + 0.5, pw, ph);
 
     // point courant
@@ -203,7 +229,7 @@
     ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 2 * Math.PI); ctx.fillStyle = '#fff'; ctx.fill();
     ctx.lineWidth = 2.5; ctx.strokeStyle = '#111'; ctx.stroke();
     drawMap.geom = { pw, ph };
-    $('map-sub').textContent = 'Diamètre D = ' + fmt(val('D'), 2) + ' m · durée simulée ' + fmt(val('Y'), 0) + ' ans';
+    $('map-sub').textContent = TXT.sub(fmt(val('D'), 2), fmt(val('Y'), 0));
   }
 
   /* ---------- Survol / clic sur la carte ---------- */
@@ -218,7 +244,7 @@
     const c = mapCoords(ev);
     if (!c) { tip.hidden = true; return; }
     const r = predict(c.L, val('D'), c.P, val('Y'), ['T', 'PEEQ']);
-    tip.innerHTML = 'L = ' + fmt(c.L, 1) + ' m · P = ' + fmt(c.P, 2) + '<br>T<sub>max</sub> ≈ ' + fmt(r.T, 1) + ' °C · PEEQ ≈ ' + fmt(Math.max(r.PEEQ, 0), 2) + ' %<br><span>Cliquer pour sélectionner</span>';
+    tip.innerHTML = 'L = ' + fmt(c.L, 1) + ' m · P = ' + fmt(c.P, 2) + '<br>T<sub>max</sub> ≈ ' + fmt(r.T, 1) + ' °C · PEEQ ≈ ' + fmt(Math.max(r.PEEQ, 0), 2) + ' %<br><span>' + TXT.click + '</span>';
     tip.hidden = false;
     const left = Math.min(c.x + 14, cv.clientWidth - tip.offsetWidth - 4);
     tip.style.left = left + 'px'; tip.style.top = Math.max(0, c.y - tip.offsetHeight - 10) + 'px';
@@ -232,7 +258,7 @@
 
   /* ---------- Recherche de l'optimum ---------- */
   function optimise() {
-    const btn = $('btn-opt'); btn.disabled = true; btn.textContent = 'Calcul en cours…';
+    const btn = $('btn-opt'); btn.disabled = true; btn.textContent = TXT.busy;
     setTimeout(() => {
       const Y = val('Y'), Tc = val('Tc'), Ec = val('Ec');
       let best = null;
@@ -245,13 +271,12 @@
             // garde-fous : rester près des simulations réelles et garder une marge d'une erreur typique
             if (r.dmin <= COVER && r.T <= Tc - OUT.T.rmse && r.PEEQ <= Ec - OUT.PEEQ.rmse) best = { L, D, P, dens, T: r.T, E: r.PEEQ };
           }
-      btn.disabled = false; btn.textContent = 'Chercher la géométrie la plus dense';
+      btn.disabled = false; btn.textContent = TXT.btn;
       const o = $('opt-out');
-      if (!best) { o.innerHTML = '<p>Aucune géométrie du domaine ne respecte ces critères selon le métamodèle.</p>'; o.hidden = false; return; }
+      if (!best) { o.innerHTML = '<p>' + TXT.none + '</p>'; o.hidden = false; return; }
       ctl.L.el.value = best.L.toFixed(2); ctl.D.el.value = best.D.toFixed(2); ctl.P.el.value = best.P.toFixed(2);
       update(true);
-      o.innerHTML = '<p><strong>Géométrie la plus dense trouvée</strong> : L = ' + fmt(best.L, 2) + ' m, D = ' + fmt(best.D, 2) +
-        ' m, P = ' + fmt(best.P, 2) + ', soit P/L = ' + fmt(best.dens, 4) + ' m⁻¹. Recherche exhaustive sur environ 129 000 combinaisons, limitée aux zones bien couvertes par des simulations réelles, avec une marge d\'une erreur typique sous chaque seuil. Dans le pipeline d\'origine, ce point serait ensuite recalculé avec Abaqus avant d\'être retenu.</p>';
+      o.innerHTML = '<p>' + TXT.found(fmt(best.L, 2), fmt(best.D, 2), fmt(best.P, 2), fmt(best.dens, 4)) + '</p>';
       o.hidden = false;
     }, 30);
   }

@@ -1,0 +1,86 @@
+<!--
+title: THM simulator · deep geological disposal · Marwane EL RHADI
+desc: Interactive simulator built on 428 Abaqus simulations: temperature, plastic strain and stresses around a radioactive waste disposal cell.
+wide: yes
+scripts: assets/js/surrogate-data.js assets/js/simulator.js
+-->
+<link rel="stylesheet" href="{P}assets/sim.css">
+
+<h1>Simulator: deep disposal cell</h1>
+<p>Choose a disposal cell geometry: the simulator estimates rock temperature, plastic strain and stresses, then checks the safety criteria. It relies on a surrogate model built from <span id="n-sim">428</span> 2D Abaqus simulations run during my internship at EPFL.</p>
+
+<div class="sim">
+  <div class="panel" role="group" aria-label="Parameters">
+    <h3>Geometry</h3>
+    <div class="field">
+      <label for="in-L">Cell spacing L <span><output id="v-L"></output> m</span></label>
+      <input id="in-L" type="range" min="10" max="40" step="0.05" value="14.55">
+    </div>
+    <div class="field">
+      <label for="in-D">Cell diameter D <span><output id="v-D"></output> m</span></label>
+      <input id="in-D" type="range" min="0.5" max="1" step="0.01" value="0.6">
+    </div>
+    <div class="field">
+      <label for="in-P">Power factor P <span><output id="v-P"></output></span></label>
+      <input id="in-P" type="range" min="0.8" max="1.6" step="0.01" value="1.11">
+      <div class="hint">Multiplier of the canisters' thermal power</div>
+    </div>
+    <div class="field">
+      <label for="in-Y">Simulated duration <span><output id="v-Y"></output> years</span></label>
+      <input id="in-Y" type="range" min="30" max="52" step="1" value="30">
+    </div>
+    <hr>
+    <h3>Safety criteria</h3>
+    <div class="field">
+      <label for="in-Tc">Max. allowed temperature <span><output id="v-Tc"></output> °C</span></label>
+      <input id="in-Tc" type="range" min="80" max="100" step="1" value="90">
+    </div>
+    <div class="field">
+      <label for="in-Ec">Max. allowed PEEQ <span><output id="v-Ec"></output> %</span></label>
+      <input id="in-Ec" type="range" min="3" max="5" step="0.1" value="5">
+    </div>
+    <hr>
+    <button id="btn-opt" class="btn" type="button">Find the densest geometry</button>
+    <button id="btn-reset" class="btn ghost" type="button">Back to the report optimum</button>
+  </div>
+
+  <div>
+    <div class="res" aria-live="polite">
+      <div><div class="k">Max. rock temperature</div><div class="v"><span id="r-T"></span> <small>°C</small></div><div class="e"><span id="e-T"></span> · <span id="m-T"></span></div></div>
+      <div><div class="k">Plastic strain PEEQ</div><div class="v"><span id="r-E"></span> <small>%</small></div><div class="e"><span id="e-E"></span> · <span id="m-E"></span></div></div>
+      <div><div class="k">Linear density P/L</div><div class="v"><span id="r-dens"></span> <small>m⁻¹</small></div><div class="e">quantity to maximise</div></div>
+      <div><div class="k">Max. Von Mises stress</div><div class="v"><span id="r-M"></span> <small>MPa</small></div><div class="e"><span id="e-M"></span></div></div>
+      <div><div class="k">Max. pore pressure</div><div class="v"><span id="r-U"></span> <small>MPa</small></div><div class="e"><span id="e-U"></span></div></div>
+      <div><div class="k">Typical error</div><div class="e" style="margin-top:4px">± = mean error measured by cross-validation</div></div>
+    </div>
+    <div id="verdict" class="verdict"></div>
+    <div id="notes" hidden></div>
+    <div id="opt-out" hidden></div>
+
+    <div class="map-wrap">
+      <h3>Map of admissible geometries</h3>
+      <div class="small" id="map-sub"></div>
+      <canvas id="map" aria-label="Map of maximum temperature as a function of spacing and power factor"></canvas>
+      <div id="map-tip" hidden></div>
+      <div class="legend">
+        <span class="ramp">T<sub>max</sub> <span id="legend-min"></span> <span id="legend-ramp"></span> <span id="legend-max"></span></span>
+        <span><span class="sw solid"></span>temperature limit</span>
+        <span><span class="sw dash"></span>PEEQ limit</span>
+        <span><span class="sw hatch"></span>non-admissible area</span>
+      </div>
+      <p class="small" style="margin-top:6px">Hover over the map to read values, click to pick a pair (L, P).</p>
+    </div>
+
+    <h3 style="margin-top:26px">Closest Abaqus simulations</h3>
+    <div style="overflow-x:auto">
+      <table class="data">
+        <thead><tr><th>L · D · P · duration</th><th>T<sub>max</sub> (°C)</th><th>PEEQ (%)</th><th>Mises (MPa)</th><th>Pore (MPa)</th></tr></thead>
+        <tbody id="nearest"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<h2>Method and limitations</h2>
+<p>Radial basis function surrogate (<i>thin-plate spline</i>) fitted to the 2D thermo-hydro-mechanical Abaqus simulations from the internship's 9 optimisation campaigns. Accuracy measured by leave-one-out cross-validation (Q²): temperature <span id="q-T"></span>, PEEQ <span id="q-E"></span>, Von Mises <span id="q-M"></span>, pore pressure <span id="q-U"></span>.</p>
+<p>The 2D model assumes an infinitely long cell, so it is conservative compared with 3D. Predictions are only valid within the studied range. This is a teaching tool, not a safety assessment.</p>
